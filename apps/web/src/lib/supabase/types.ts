@@ -516,6 +516,89 @@ export type Database = {
         }
         Relationships: []
       }
+      dls_scans: {
+        Row: {
+          apps: string[]
+          archivos_con_uso: number
+          commit_sha: string | null
+          id: string
+          measured_at: string
+          nativos: Json
+        }
+        Insert: {
+          apps?: string[]
+          archivos_con_uso?: number
+          commit_sha?: string | null
+          id?: string
+          measured_at?: string
+          nativos?: Json
+        }
+        Update: {
+          apps?: string[]
+          archivos_con_uso?: number
+          commit_sha?: string | null
+          id?: string
+          measured_at?: string
+          nativos?: Json
+        }
+        Relationships: []
+      }
+      dls_component_metrics: {
+        Row: {
+          archivos: number
+          cambios_90d: number
+          componente: string
+          exports: string[]
+          id: string
+          props: Json
+          scan_id: string
+          storybook_id: string | null
+          ubicaciones: Json
+          ultimo_cambio: string | null
+          usos: number
+          usos_en_storybook: number
+          usos_por_app: Json
+        }
+        Insert: {
+          archivos?: number
+          cambios_90d?: number
+          componente: string
+          exports?: string[]
+          id?: string
+          props?: Json
+          scan_id: string
+          storybook_id?: string | null
+          ubicaciones?: Json
+          ultimo_cambio?: string | null
+          usos?: number
+          usos_en_storybook?: number
+          usos_por_app?: Json
+        }
+        Update: {
+          archivos?: number
+          cambios_90d?: number
+          componente?: string
+          exports?: string[]
+          id?: string
+          props?: Json
+          scan_id?: string
+          storybook_id?: string | null
+          ubicaciones?: Json
+          ultimo_cambio?: string | null
+          usos?: number
+          usos_en_storybook?: number
+          usos_por_app?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dls_component_metrics_scan_id_fkey"
+            columns: ["scan_id"]
+            isOneToOne: false
+            referencedRelation: "dls_scans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lighthouse_metrics: {
         Row: {
           accessibility_score: number | null

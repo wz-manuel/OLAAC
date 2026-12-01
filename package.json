@@ -21,6 +21,8 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,md,json}\"",
     "audit:sync": "pnpm --filter @olaac/lighthouse-audit sync",
     "audit:dry-run": "pnpm --filter @olaac/lighthouse-audit sync:dry-run",
+    "dls:scan": "pnpm --filter @olaac/dls-scanner scan",
+    "dls:dry-run": "pnpm --filter @olaac/dls-scanner scan:dry-run",
     "storage:test": "pnpm --filter @olaac/lighthouse-audit test:storage"
   },
   "devDependencies": {
