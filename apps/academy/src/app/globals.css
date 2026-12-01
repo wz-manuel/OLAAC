@@ -9,7 +9,7 @@
     --brand-primary: 237 41% 25%; /* #252858 — Azul Observatorio */
     --brand-accent: 199 84% 56%;  /* #30BCEE — Azul Acceso */
     --brand-light: 196 52% 87%;   /* #C9EAF2 — Azul Hielo */
-    --a11y-focus: 211 100% 40%;   /* #005fcc — contraste 7.4:1 (AAA) */
+    --a11y-focus: 211 100% 40%;   /* #005fcc — contraste 5.98:1 sobre blanco */
   }
 
   /* WCAG 2.4.7 — Foco visible */

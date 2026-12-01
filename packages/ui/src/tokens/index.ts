@@ -36,13 +36,14 @@ export const colors = {
   },
   // Azul Hielo — fondo suave del símbolo
   ice: '#C9EAF2',
-  // Semánticos de accesibilidad (WCAG)
+  // Semánticos de accesibilidad (WCAG). Contrastes medidos sobre blanco con la fórmula de WCAG 2.x.
+  // Todos cumplen AA (≥ 4.5:1) para texto normal; ninguno llega a AAA (7:1).
   a11y: {
-    focus:   '#005fcc', // Ring de foco visible — 7.4:1 sobre blanco (AAA)
-    error:   '#c0392b', // Rojo con contraste AAA
-    success: '#1a7a4a', // Verde con contraste AAA
-    warning: '#b45309', // Ámbar oscuro con contraste AAA
-    info:    '#1d4ed8', // Azul informativo
+    focus:   '#005fcc', // Ring de foco visible — 5.98:1 (WCAG 1.4.11 pide 3:1 para indicadores)
+    error:   '#c0392b', // 5.44:1 (AA) — también válido como fondo con texto blanco
+    success: '#1a7a4a', // 5.35:1 (AA) — también válido como fondo con texto blanco
+    warning: '#b45309', // 5.02:1 (AA) — también válido como fondo con texto blanco
+    info:    '#1d4ed8', // 6.70:1 (AA)
   },
   // Escala de scores Lighthouse — colores accesibles (≥4.5:1 sobre blanco)
   // Usables como texto y como fondo con texto blanco encima (WCAG 1.4.3 y 1.4.11)

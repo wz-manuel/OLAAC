@@ -20,11 +20,19 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 )
 CardHeader.displayName = 'CardHeader'
 
-const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
+export interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
+  /**
+   * Nivel del encabezado. Elige el que corresponda a la jerarquía de la página
+   * (WCAG 1.3.1): no saltes niveles. Por defecto `h3`.
+   */
+  as?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+}
+
+const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
+  ({ className, as: Heading = 'h3', ...props }, ref) => (
     // Semántica: el contenido viene de props.children — ESLint no puede inferirlo
     // eslint-disable-next-line jsx-a11y/heading-has-content
-    <h3
+    <Heading
       ref={ref}
       className={cn('text-xl font-semibold leading-none tracking-tight', className)}
       {...props}

@@ -52,11 +52,14 @@ import { colors } from '@olaac/ui/tokens'
 
 | Token | Tailwind | HEX | Contraste sobre blanco |
 |-------|----------|-----|------------------------|
-| `a11y.focus` | — (CSS var) | `#005fcc` | 7.4:1 (AAA) |
-| `a11y.error` | — | `#c0392b` | 5.8:1 (AA) |
-| `a11y.success` | — | `#1a7a4a` | 6.1:1 (AA) |
-| `a11y.warning` | — | `#b45309` | 4.7:1 (AA) |
-| `a11y.info` | — | `#1d4ed8` | 7.2:1 (AAA) |
+| `a11y.focus` | `ring-a11y-focus` | `#005fcc` | 5.98:1 (AA; el foco pide 3:1) |
+| `a11y.error` | `text-a11y-error` | `#c0392b` | 5.44:1 (AA) |
+| `a11y.success` | `bg-a11y-success` | `#1a7a4a` | 5.35:1 (AA) |
+| `a11y.warning` | `text-a11y-warning` | `#b45309` | 5.02:1 (AA) |
+| `a11y.info` | `text-a11y-info` | `#1d4ed8` | 6.70:1 (AA) |
+
+> Valores medidos con la fórmula de luminancia relativa de WCAG 2.x (diciembre de 2026). Puedes comprobarlos
+> en el Storybook, en *Fundamentos → Color y contraste*.
 
 ---
 

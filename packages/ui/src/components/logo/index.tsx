@@ -1,8 +1,8 @@
 // Logo oficial OLAAC — extraído del SVG vectorial (OLAAC_final_daeg.svg)
 // Colores: #252858 Azul Observatorio · #30BCEE Azul Acceso · #C9EAF2 Azul Hielo
-import type { SVGProps } from 'react'
+import * as React from 'react'
 
-interface OlaacLogoProps extends SVGProps<SVGSVGElement> {
+interface OlaacLogoProps extends React.SVGProps<SVGSVGElement> {
   variant?: 'full' | 'symbol'
   width?: number
   height?: number

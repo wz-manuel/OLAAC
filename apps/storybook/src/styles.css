@@ -1,0 +1,32 @@
+/* Estilos base compartidos con apps/web (src/app/globals.css). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --a11y-focus: 211 100% 40%; /* #005fcc — contraste 5.98:1 sobre blanco */
+  }
+
+  body {
+    @apply font-sans text-brand-900;
+  }
+
+  /* WCAG 2.4.7 — Foco visible: nunca eliminar outline sin reemplazo */
+  *:focus-visible {
+    outline: 2px solid hsl(var(--a11y-focus));
+    outline-offset: 2px;
+  }
+
+  /* WCAG 2.3.3 — Movimiento reducido */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

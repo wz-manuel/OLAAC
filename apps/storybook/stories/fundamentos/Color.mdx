@@ -1,0 +1,61 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { colors } from '@olaac/ui/tokens'
+import { Paleta, CalculadoraContraste } from '../../src/contraste'
+
+<Meta title="Fundamentos/Color y contraste" />
+
+# Color y contraste
+
+Los colores de OLAAC salen del logo oficial: **Azul Observatorio** `#252858`, **Azul Acceso** `#30BCEE`
+y **Azul Hielo** `#C9EAF2`. Se definen una sola vez en `packages/ui/src/tokens/index.ts` y Tailwind los
+expone como clases (`bg-brand-800`, `text-accent-700`, etc.).
+
+## ¿Qué pide WCAG?
+
+| Criterio | Nivel | Requisito |
+|---|---|---|
+| [1.4.3 Contraste mínimo](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum) | AA | Texto normal **4.5:1**; texto grande (≥ 24 px, o ≥ 18.66 px en negrita) **3:1** |
+| [1.4.6 Contraste mejorado](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced) | AAA | Texto normal **7:1**; texto grande **4.5:1** |
+| [1.4.11 Contraste de elementos no textuales](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) | AA | Bordes de campos, iconos y anillos de foco **3:1** |
+| [1.4.1 Uso del color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color) | A | El color no puede ser el único medio para transmitir información |
+
+## Calculadora
+
+Prueba combinaciones. El resultado se calcula con la fórmula oficial de luminancia relativa de WCAG.
+
+<CalculadoraContraste />
+
+## Paletas
+
+Cada muestra indica el contraste del color como **fondo** con texto blanco y con texto negro.
+*AA grande* significa que solo sirve para texto grande o para bordes e iconos.
+
+<Paleta titulo="brand — Azul Observatorio" escala={colors.brand} />
+<Paleta titulo="accent — Azul Acceso" escala={colors.accent} />
+<Paleta titulo="a11y — Semánticos" escala={colors.a11y} />
+<Paleta titulo="score — Escala de resultados Lighthouse" escala={colors.score} />
+
+## Lecciones de esta paleta
+
+- **El cian del logo (`accent-400`, `#30BCEE`) no sirve para texto sobre blanco** (≈ 2.2:1). Es un color de marca para
+  superficies grandes y decoración. Para texto o enlaces en tono cian usa `accent-700` o más oscuro.
+- **`brand-800` con blanco supera AAA** de sobra, por eso es el color de encabezados y fondos institucionales.
+- **La escala de scores se probó para llevar texto blanco encima** (todas ≥ 4.5:1). Aun así, el `ScoreBadge`
+  acompaña el color con número y etiqueta (WCAG 1.4.1).
+
+## Verifica, no confíes
+
+Hasta diciembre de 2026, los comentarios de `tokens/index.ts` describían `a11y.focus` como "7.4:1 (AAA)" y `error`, `success` y `warning`
+como "contraste AAA". Al construir este Storybook, las fichas de arriba, calculadas con la fórmula oficial, mostraron otra cosa:
+
+| Token | Valor | Contraste real sobre blanco | Nivel real |
+|---|---|---|---|
+| `a11y.focus` | `#005fcc` | 5.98:1 | AA (de sobra para un indicador de foco, que pide 3:1) |
+| `a11y.error` | `#c0392b` | 5.44:1 | AA |
+| `a11y.success` | `#1a7a4a` | 5.35:1 | AA |
+| `a11y.warning` | `#b45309` | 5.02:1 | AA |
+
+Los colores **sí cumplían** lo que OLAAC necesita (AA); lo incorrecto era la etiqueta, y ya se corrigió. La misma revisión encontró que la variante
+`success` del `Badge` sí incumplía (3.30:1). La lección: un contraste se **mide**,
+no se copia de un comentario. Usa esta página, las DevTools del navegador o el
+[Colour Contrast Analyser](https://www.tpgi.com/color-contrast-checker/) de TPGi, que es gratuito.

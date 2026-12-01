@@ -1,0 +1,57 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { OlaacLogo } from '@olaac/ui'
+
+<Meta title="Introducción/Bienvenida" />
+
+<OlaacLogo width={240} height={68} />
+
+# Sistema de Diseño Accesible OLAAC
+
+Este Storybook es la vitrina del paquete `@olaac/ui`, que usan **olaac.org** y la **Academia OLAAC**.
+Además de servir como referencia para quien desarrolla, está pensado como **recurso pedagógico**:
+cada componente explica *por qué* es accesible, qué criterio WCAG atiende y cómo comprobarlo uno mismo.
+
+## Cómo estudiar con este Storybook
+
+1. **Lee la página de documentación** de cada componente: describe su propósito, los criterios WCAG
+   que cumple y su comportamiento con teclado y lector de pantalla.
+2. **Juega con los controles** (pestaña *Controls*) para cambiar variantes y contenido.
+3. **Abre el panel *Accessibility*** debajo de cada historia. Ejecuta [axe-core](https://github.com/dequelabs/axe-core),
+   el mismo motor que usa Lighthouse, y lista las violaciones, los aciertos y los casos que requieren revisión manual.
+   Con *Highlight results* se marcan en pantalla los elementos afectados.
+4. **Prueba con teclado**: haz clic dentro del lienzo y navega solo con <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd>,
+   <kbd>Enter</kbd>, <kbd>Espacio</kbd> y <kbd>Esc</kbd>. Si no puedes hacer algo sin el ratón, es un error.
+5. **Prueba con un lector de pantalla**: VoiceOver (<kbd>Cmd</kbd>+<kbd>F5</kbd> en macOS), NVDA (Windows, gratuito)
+   o TalkBack (Android). Abre la historia aislada con el botón *Open canvas in new tab* para escucharla sin la interfaz de Storybook.
+6. **Compara con los antipatrones**: la sección *Antipatrones* muestra errores frecuentes, a propósito.
+   Ahí el panel de accesibilidad *debe* mostrar violaciones.
+
+## Mapa del sistema
+
+| Sección | Qué contiene |
+|---|---|
+| **Fundamentos** | Color y contraste, tipografía, foco visible |
+| **Componentes** | Botones, formularios, selectores, pestañas, menús, navegación, diálogos, notificaciones, tooltips, tablas, distintivos de score, logo, enlace de salto |
+| **Hooks** | `useAnnounce`, `useFocusTrap`, `useReducedMotion` |
+| **Antipatrones** | Lo que *no* hay que hacer, con su corrección al lado |
+
+## Principios
+
+- **Lo nativo primero.** Un `<button>` ya es enfocable, se activa con teclado y se anuncia como botón. Solo usamos ARIA cuando HTML no alcanza.
+- **Radix UI para los patrones complejos.** Diálogos, menús y pestañas siguen las [prácticas de autoría de ARIA (APG)](https://www.w3.org/WAI/ARIA/apg/) sin reinventarlas.
+- **El foco siempre es visible.** Anillo `#005fcc` con contraste 5.98:1 sobre blanco (WCAG pide 3:1 para indicadores de foco).
+- **El color nunca va solo.** Los scores muestran número y etiqueta, no solo un color.
+- **Se respeta al usuario.** Movimiento reducido, zoom y espaciado de texto no se bloquean.
+
+## Para desarrolladores
+
+```bash
+pnpm --filter @olaac/storybook storybook   # servidor local en http://localhost:6006
+pnpm --filter @olaac/storybook build       # sitio estático en apps/storybook/dist
+```
+
+```tsx
+import { Button, Input, Label, ScoreBadge } from '@olaac/ui'
+import { colors } from '@olaac/ui/tokens'
+import { useAnnounce } from '@olaac/ui/hooks'
+```
