@@ -18,7 +18,7 @@ const preview: Preview = {
     },
     options: {
       storySort: {
-        order: ['Introducción', 'Fundamentos', ['Color y contraste', 'Tipografía', 'Foco visible'], 'Componentes', 'Hooks', 'Antipatrones'],
+        order: ['Introducción', 'Fundamentos', ['Color y contraste', 'Tipografía', 'Foco visible', 'Tecnología'], 'Componentes', 'Hooks', 'Antipatrones'],
       },
     },
   },
