@@ -50,7 +50,7 @@ export const Content = React.forwardRef<
       {...props}
     >
       {children}
-      <RadixDialog.Close className="absolute right-4 top-4 rounded-sm opacity-70 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#005fcc] focus-visible:ring-offset-2">
+      <RadixDialog.Close className="absolute right-4 top-4 rounded-sm p-1 text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#005fcc] focus-visible:ring-offset-2">
         <X className="h-4 w-4" aria-hidden="true" />
         <span className="sr-only">Cerrar diálogo</span>
       </RadixDialog.Close>

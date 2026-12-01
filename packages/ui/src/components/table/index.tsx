@@ -2,14 +2,31 @@ import * as React from 'react'
 
 import { cn } from '../../lib/utils'
 
+export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
+  /**
+   * Nombre de la región con desplazamiento que envuelve la tabla.
+   * Si se indica, el contenedor se expone como `role="region"` y recibe foco con Tab,
+   * de modo que la tabla se puede desplazar con las flechas cuando no cabe (WCAG 2.1.1).
+   * Úsalo en tablas anchas; en tablas que siempre caben, omítelo.
+   */
+  regionLabel?: string
+}
+
 /**
  * Table — Tabla accesible base.
  * WCAG 1.3.1: usar <caption>, <th scope>, <thead>, <tbody>.
  * Para tablas de datos dinámicos (scores Lighthouse) combinar con TanStack Table.
  */
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
-  ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-auto" role="region" aria-label="Tabla de datos">
+const Table = React.forwardRef<HTMLTableElement, TableProps>(
+  ({ className, regionLabel, ...props }, ref) => (
+    <div
+      className={cn(
+        'relative w-full overflow-auto',
+        regionLabel &&
+          'rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005fcc] focus-visible:ring-offset-2'
+      )}
+      {...(regionLabel ? { role: 'region', 'aria-label': regionLabel, tabIndex: 0 } : {})}
+    >
       <table
         ref={ref}
         className={cn('w-full caption-bottom text-sm border-collapse', className)}

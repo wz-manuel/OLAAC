@@ -1,6 +1,6 @@
 import * as React from 'react'
+
 import { cn } from '../../lib/utils'
-import { ScoreBadge } from '../score-badge'
 
 export interface A11yScore {
   url: string
@@ -23,10 +23,12 @@ export interface A11yDataTableProps {
  *
  * WCAG:
  * - 1.3.1: <caption> describe la tabla; <th scope> identifica encabezados
- * - 1.4.3: contraste mínimo en badges vía ScoreBadge
- * - 2.1.1: navegable completamente por teclado
+ * - 2.1.1: navegable completamente por teclado; el contenedor con scroll horizontal es enfocable
+ * - 1.4.3: todos los textos ≥ 4.5:1
  */
 export function A11yDataTable({ scores, caption, className }: A11yDataTableProps) {
+  const captionId = React.useId()
+
   if (!scores.length) {
     return (
       <p className="py-8 text-center text-sm text-gray-500" role="status">
@@ -36,10 +38,21 @@ export function A11yDataTable({ scores, caption, className }: A11yDataTableProps
   }
 
   return (
-    <div className={cn('overflow-x-auto rounded-lg border border-gray-200', className)}>
-      <table className="min-w-full divide-y divide-gray-200 bg-white text-sm" aria-label={caption}>
+    // Región enfocable: si la tabla no cabe, se puede desplazar con las flechas del teclado.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+    <div
+      role="region"
+      tabIndex={0}
+      {...(caption ? { 'aria-labelledby': captionId } : { 'aria-label': 'Scores de accesibilidad' })}
+      className={cn(
+        'overflow-x-auto rounded-lg border border-gray-200',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005fcc] focus-visible:ring-offset-2',
+        className
+      )}
+    >
+      <table className="min-w-full divide-y divide-gray-200 bg-white text-sm">
         {caption && (
-          <caption className="px-4 py-3 text-left text-sm font-medium text-gray-700">
+          <caption id={captionId} className="px-4 py-3 text-left text-sm font-medium text-gray-700">
             {caption}
           </caption>
         )}
@@ -65,6 +78,7 @@ export function A11yDataTable({ scores, caption, className }: A11yDataTableProps
                   className="text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005fcc] focus-visible:rounded"
                 >
                   {row.url}
+                  <span className="sr-only"> (se abre en una pestaña nueva)</span>
                 </a>
               </td>
               <td className="px-4 py-3 text-center">
@@ -82,7 +96,7 @@ export function A11yDataTable({ scores, caption, className }: A11yDataTableProps
               <td className="px-4 py-3 text-center hidden md:table-cell">
                 <ScoreCell value={row.score_bp} />
               </td>
-              <td className="px-4 py-3 text-xs text-gray-400 hidden lg:table-cell">
+              <td className="px-4 py-3 text-xs text-gray-600 hidden lg:table-cell">
                 {new Date(row.measured_at).toLocaleDateString('es-MX')}
               </td>
             </tr>
@@ -94,7 +108,14 @@ export function A11yDataTable({ scores, caption, className }: A11yDataTableProps
 }
 
 function ScoreCell({ value, highlight }: { value: number | null; highlight?: boolean }) {
-  if (value === null) return <span className="text-gray-300">—</span>
+  if (value === null) {
+    return (
+      <span className="text-gray-600">
+        <span aria-hidden="true">—</span>
+        <span className="sr-only">Sin dato</span>
+      </span>
+    )
+  }
 
   const color =
     value >= 90 ? 'text-green-700 bg-green-50' :
@@ -108,7 +129,6 @@ function ScoreCell({ value, highlight }: { value: number | null; highlight?: boo
         color,
         highlight && 'ring-1 ring-current'
       )}
-      aria-label={`Score: ${value}`}
     >
       {value}
     </span>

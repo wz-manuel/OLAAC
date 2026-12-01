@@ -14,7 +14,7 @@
   },
   "scripts": {
     "lint": "eslint . --ext .ts,.tsx",
-    "lint:a11y": "eslint . --ext .tsx --rule 'jsx-a11y/recommended: error'",
+    "lint:a11y": "eslint . --ext .tsx",
     "type-check": "tsc --noEmit",
     "clean": "rm -rf dist .turbo"
   },

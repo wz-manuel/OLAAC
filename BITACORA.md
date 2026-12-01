@@ -39,7 +39,8 @@ Migración del sitio oficial de OLAAC desde WordPress a un stack moderno. OLAAC 
 webolaac/
 ├── apps/
 │   ├── web/              → Sitio principal + sistema de tickets (puerto 3000)
-│   └── academy/          → LMS educativo — Academia OLAAC (puerto 3001)
+│   ├── academy/          → LMS educativo — Academia OLAAC (puerto 3001)
+│   └── storybook/        → Storybook pedagógico de @olaac/ui (puerto 6006)
 ├── packages/
 │   ├── ui/               → @olaac/ui — Sistema de Diseño Accesible
 │   ├── tsconfig/         → @olaac/tsconfig — Configuraciones TypeScript base
@@ -409,6 +410,40 @@ pnpm --filter @olaac/academy type-check
 | `apps/web/src/app/admin/marco-legal/page.tsx` | Nuevo |
 | `apps/web/src/components/admin/admin-nav.tsx` | Actualizado — enlace Marco legal |
 | `apps/web/src/components/site-header.tsx` | Actualizado — enlace Marco legal |
+
+---
+
+## Sesión — 2026-12-01: Storybook pedagógico y revisión de @olaac/ui
+
+**Objetivo:** convertir el sistema de diseño en un recurso didáctico publicable y corregir los defectos de accesibilidad que aparecieran al documentarlo.
+
+### Lo que se construyó
+
+#### `apps/storybook` (Storybook 11 + addon-a11y + addon-docs)
+- **Introducción:** guía de estudio (panel Accessibility, pruebas con teclado y lector de pantalla).
+- **Fundamentos:** color y contraste (calculadora WCAG y fichas medidas), tipografía, foco visible.
+- **Componentes:** una historia por componente con criterios WCAG, teclado y lector de pantalla.
+- **Hooks:** demostraciones de `useAnnounce`, `useFocusTrap` y `useReducedMotion`.
+- **Antipatrones:** 8 errores frecuentes junto a su corrección (con `a11y.test = 'todo'`).
+- Despliegue como sitio estático en un proyecto propio de Vercel (Root Directory `apps/storybook`).
+
+#### Correcciones en `@olaac/ui`
+| Componente | Problema | Corrección |
+|---|---|---|
+| `Badge` `success` | `bg-green-600` con texto blanco: 3.30:1 (WCAG 1.4.3) | `bg-a11y-success`: 5.35:1. Afecta a "Resuelto" en tickets |
+| `A11yDataTable` | Fecha en `gray-400` (2.54:1); `aria-label` en `<span>`; caption duplicado; enlaces `_blank` sin aviso; región con scroll no enfocable | `gray-600`, se quita el ARIA inválido, región enfocable con nombre, aviso oculto de pestaña nueva, "Sin dato" para celdas vacías |
+| `Table` | Región con nombre fijo "Tabla de datos", no enfocable | Prop opcional `regionLabel` (región con nombre y enfocable) |
+| `CardTitle` | Siempre `<h3>` | Prop `as` (`h2`–`h6`) |
+| `Dialog` | Botón de cierre con `opacity-70` | Color sólido `gray-600` |
+| Tokens | Comentarios decían "7.4:1 AAA" (foco) y "AAA" (error/success/warning) | Valores medidos: 5.98, 5.44, 5.35, 5.02 (todos AA) |
+| `Select`, `Tabs`, `Toast`, `Tooltip`, `DropdownMenu`, `NavigationMenu` | Reexportaban Radix sin estilos | Piezas estilizadas con la misma API en forma de namespace; `Toast` es compatible con el uso existente en `solicitar-url-form.tsx` |
+| Lint | `lint` (20 errores) y `lint:a11y` (script inválido) fallaban | Ambos en verde |
+
+#### Web
+- `/scores`: el contador de los filtros por país usaba `opacity-70` (3.39:1) y fallaba el test e2e de accesibilidad. Corregido.
+
+#### Monorepo
+- **Node 24** en `.nvmrc` y en el CI, igual que los proyectos de Vercel (que ya usaban 24.x). Mínimo `>=22.12` en `engines` de la raíz, porque Storybook 11 lo exige. `@types/node` 22. Web y academy compilan y pasan e2e con Node 22 y con Node 24.
 
 ---
 

@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { typography } from '@olaac/ui/tokens'
+
+<Meta title="Fundamentos/Tipografía" />
+
+# Tipografía
+
+Familia principal: **Inter**, con `system-ui` como respaldo. Para código: **JetBrains Mono**.
+
+<div className="not-prose my-6 space-y-3">
+  {Object.entries(typography.fontSize).map(([nombre, [tam, { lineHeight }]]) => (
+    <div key={nombre} className="flex items-baseline gap-4 border-b border-gray-200 pb-2">
+      <code className="w-12 shrink-0 text-xs text-gray-700">{nombre}</code>
+      <span className="w-40 shrink-0 font-mono text-xs text-gray-700">{tam} / {lineHeight}</span>
+      <span style={{ fontSize: tam, lineHeight }}>Observatorio Latinoamericano de Accesibilidad</span>
+    </div>
+  ))}
+</div>
+
+## Buenas prácticas
+
+- **Unidades relativas (`rem`).** Todos los tamaños están en `rem`: si la persona aumenta el tamaño de letra del navegador,
+  el texto crece con ella ([WCAG 1.4.4 Cambio de tamaño del texto](https://www.w3.org/WAI/WCAG22/Understanding/resize-text)).
+- **Interlineado generoso.** Al menos 1.5 veces el tamaño en párrafos de lectura larga.
+- **No bloquear el espaciado.** Los estilos globales heredan `letter-spacing`, `word-spacing` y `line-height`, así que una
+  extensión o una hoja de estilos del usuario puede ajustarlos
+  ([WCAG 1.4.12 Espaciado del texto](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing)).
+- **Jerarquía real con encabezados.** El tamaño visual no sustituye a `<h1>`–`<h6>`: el lector de pantalla navega por los
+  niveles de encabezado ([WCAG 1.3.1](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)).
+- **Evita texto justificado y MAYÚSCULAS largas**: dificultan la lectura a personas con dislexia.

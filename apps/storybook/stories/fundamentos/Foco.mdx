@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Button, Input } from '@olaac/ui'
+
+<Meta title="Fundamentos/Foco visible" />
+
+# Foco visible
+
+Quien navega con teclado, con un switch o con control por voz necesita saber **dónde está**.
+Por eso el foco siempre debe verse ([WCAG 2.4.7 Foco visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible))
+y no debe quedar tapado por otros elementos ([WCAG 2.4.11 Foco no oculto](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum)).
+
+## La regla de OLAAC
+
+- Anillo de 2 px en `#005fcc` (token `a11y.focus`), con **5.98:1** sobre blanco. El indicador de foco necesita al menos 3:1 (WCAG 1.4.11), así que va sobrado.
+- Se separa 2 px del borde (`ring-offset-2`) para que se distinga sobre fondos de color.
+- Se usa `:focus-visible`: el anillo aparece al navegar con teclado y no al hacer clic con el ratón.
+- **Nunca** se escribe `outline: none` sin un reemplazo visible.
+
+## Pruébalo
+
+Haz clic en el texto de este párrafo y pulsa <kbd>Tab</kbd> varias veces.
+
+<div className="not-prose my-6 flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4">
+  <Button>Primario</Button>
+  <Button variant="outline">Contorno</Button>
+  <Button variant="link">Enlace</Button>
+  <Input aria-label="Campo de ejemplo" placeholder="Campo de texto" className="w-48" />
+  <a href="#foco" className="text-brand-700 underline">Enlace nativo</a>
+</div>
+
+## Orden del foco
+
+El foco sigue el orden del código fuente. Si el orden visual difiere del orden del DOM (por ejemplo, con `order` en CSS o
+`flex-direction: row-reverse`), la navegación se vuelve confusa
+([WCAG 2.4.3 Orden del foco](https://www.w3.org/WAI/WCAG22/Understanding/focus-order)).
+Evita `tabindex` positivo: rompe ese orden natural.

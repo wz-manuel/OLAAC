@@ -96,7 +96,7 @@ export function ScoresBrowser({ rows, legislacion }: Props) {
             }`}
           >
             {country}
-            <span className="ml-1 tabular-nums opacity-70">
+            <span className="ml-1 tabular-nums font-normal">
               ({countByCountry.get(country)})
             </span>
           </button>

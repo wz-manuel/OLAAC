@@ -1,0 +1,5 @@
+{
+  "extends": "@olaac/tsconfig/react-library.json",
+  "compilerOptions": { "moduleResolution": "bundler", "noEmit": true, "declaration": false, "declarationMap": false },
+  "include": [".storybook", "stories", "src", "tailwind.config.ts"]
+}
