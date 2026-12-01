@@ -1,0 +1,132 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Button } from '@olaac/ui'
+
+<Meta title="Fundamentos/Tecnología" />
+
+# Tecnología: de qué está hecho `@olaac/ui`
+
+Un sistema de diseño accesible no es una sola herramienta. Es una combinación de piezas, y cada una resuelve
+una parte del problema. Esta página explica qué pieza usamos, para qué sirve y por qué la elegimos.
+
+## Las capas
+
+| Capa | Herramienta | Qué resuelve |
+|---|---|---|
+| **Estructura** | [React 18](https://react.dev) + [TypeScript](https://www.typescriptlang.org) | Componentes reutilizables. TypeScript avisa al compilar si falta una prop obligatoria, como la etiqueta de un campo. |
+| **Comportamiento** | [Radix UI Primitives](https://www.radix-ui.com/primitives) | Teclado, foco y roles ARIA de los patrones complejos: diálogos, menús, pestañas, selectores… |
+| **Estilo** | [Tailwind CSS 3](https://tailwindcss.com) | Clases utilitarias. Los colores de OLAAC viven en los *tokens* (`@olaac/ui/tokens`), con su contraste verificado. |
+| **Variantes** | [class-variance-authority](https://cva.style) (cva) | Declara las variantes de un componente (`variant="destructive"`, `size="lg"`) en un solo lugar. |
+| **Combinación de clases** | [clsx](https://github.com/lukeed/clsx) + [tailwind-merge](https://github.com/dcastil/tailwind-merge) | La función `cn()` une clases y resuelve conflictos: si pasas `className="bg-red-600"`, gana sobre el fondo por defecto. |
+| **Iconos** | [lucide-react](https://lucide.dev) | Iconos SVG. Son decorativos por defecto: el texto accesible lo pone el componente. |
+
+El Storybook que estás leyendo usa [Storybook 11](https://storybook.js.org) con [Vite](https://vite.dev),
+más dos complementos: *Docs* (estas páginas) y *Accessibility*, que ejecuta [axe-core](https://github.com/dequelabs/axe-core) en cada historia.
+
+## Lo nativo primero; Radix cuando HTML no alcanza
+
+No todos los componentes usan Radix. La regla es sencilla: **si existe un elemento HTML que ya hace el trabajo, se usa ese**.
+
+| HTML nativo + Tailwind | Radix UI |
+|---|---|
+| Badge, Card, Input, Table, SkipLink, ScoreBadge, A11yDataTable, OlaacLogo | Dialog, Select, Tabs, Toast, Tooltip, DropdownMenu, NavigationMenu, Label |
+| Un `<button>`, un `<input>` o un `<table>` ya son accesibles: se enfocan, se anuncian y responden al teclado sin código extra. | HTML no trae un menú desplegable, unas pestañas ni un diálogo modal completos. Construirlos bien a mano exige cientos de líneas de manejo de foco y teclado. |
+
+`Button` está en medio: es un `<button>` nativo, pero usa `Slot` de Radix para la prop `asChild`
+(ver más abajo).
+
+Los tres hooks (`useAnnounce`, `useFocusTrap`, `useReducedMotion`) son código propio, sin dependencias.
+
+## Qué hace Radix por ti… y qué no
+
+Radix es una biblioteca *headless* (sin estilos): entrega el **comportamiento** y deja la **apariencia** a cada proyecto.
+Por ejemplo, en un `Dialog`, Radix ya se encarga de:
+
+- Mover el foco al diálogo al abrirlo y **devolverlo** al botón que lo abrió al cerrarlo.
+- **Atrapar el foco** dentro: <kbd>Tab</kbd> no se escapa al contenido de atrás.
+- Cerrar con <kbd>Esc</kbd>.
+- Poner `role="dialog"`, `aria-modal`, y enlazar `aria-labelledby` y `aria-describedby` con el título y la descripción.
+- Ocultar el resto de la página a los lectores de pantalla mientras está abierto.
+
+Todo eso sigue las [prácticas de autoría de ARIA (APG)](https://www.w3.org/WAI/ARIA/apg/) del W3C.
+
+**Lo que Radix no hace**, y por eso sigue siendo nuestra responsabilidad:
+
+- **Contraste de color** (WCAG 1.4.3 y 1.4.11). Radix no trae colores; los nuestros salen de los tokens verificados.
+- **Foco visible** (WCAG 2.4.7). Radix mueve el foco, pero el anillo `#005fcc` lo dibujamos nosotros.
+- **Textos con sentido.** Si el título del diálogo dice "Aviso" o el botón dice "Clic aquí", ninguna biblioteca lo arregla.
+- **Tamaño de los objetivos táctiles** (WCAG 2.5.8), espaciado y comportamiento con zoom.
+
+> Usar una biblioteca accesible no hace accesible un sitio. Ayuda a no equivocarse en lo difícil,
+> pero lo básico sigue dependiendo de quien diseña y de quien escribe el código.
+
+## Anatomía de un componente: `Button`
+
+Así se ven juntas todas las piezas en un componente real (simplificado de `packages/ui/src/components/button`):
+
+```tsx
+import { Slot } from '@radix-ui/react-slot'            // Radix: composición con asChild
+import { cva, type VariantProps } from 'class-variance-authority'
+import { cn } from '../../lib/utils'                    // clsx + tailwind-merge
+
+const buttonVariants = cva(
+  // Clases base: el anillo de foco está siempre (WCAG 2.4.7)
+  'inline-flex items-center rounded-md text-sm font-medium ' +
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005fcc] focus-visible:ring-offset-2',
+  {
+    variants: {
+      variant: {
+        default: 'bg-brand-600 text-white hover:bg-brand-700',
+        destructive: 'bg-red-600 text-white hover:bg-red-700',
+        outline: 'border border-gray-300 bg-white text-gray-900',
+      },
+      size: { default: 'h-10 px-4', sm: 'h-9 px-3', lg: 'h-11 px-8' },
+    },
+    defaultVariants: { variant: 'default', size: 'default' },
+  }
+)
+
+function Button({ className, variant, size, asChild = false, ...props }) {
+  const Comp = asChild ? Slot : 'button'   // por defecto, un <button> nativo
+  return <Comp className={cn(buttonVariants({ variant, size }), className)} {...props} />
+}
+```
+
+### `asChild`: el estilo de un botón sobre un enlace
+
+A veces algo **parece** botón pero **es** un enlace, porque lleva a otra página. Debe ser un `<a>`, no un `<button>`:
+los lectores de pantalla lo anuncian como enlace y se puede abrir en otra pestaña.
+Con `asChild`, `Slot` pasa las clases y las props del botón al hijo, sin envolverlo:
+
+```tsx
+<Button asChild>
+  <a href="/scores">Ver scores</a>
+</Button>
+// Resultado en el DOM: <a href="/scores" class="inline-flex … bg-brand-600 …">Ver scores</a>
+```
+
+<div className="not-prose my-6 flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4">
+  <Button>Soy un &lt;button&gt;</Button>
+  <Button asChild variant="outline">
+    <a href="https://olaac.org/scores">Soy un &lt;a&gt; con estilo de botón</a>
+  </Button>
+</div>
+
+Inspecciona los dos con las herramientas del navegador: se ven parecidos, pero son elementos distintos, cada uno con su semántica.
+
+### `cn()`: personalizar sin pelear con las clases
+
+Tailwind no sabe qué clase "gana" si un elemento tiene `bg-brand-600` y `bg-red-600` a la vez: depende del orden en el CSS generado.
+`tailwind-merge` resuelve el conflicto y se queda con la última:
+
+```tsx
+cn('h-10 px-4 bg-brand-600', 'bg-red-600')
+// → 'h-10 px-4 bg-red-600'
+```
+
+Por eso cualquier componente acepta `className` para ajustes puntuales sin romper el resto de sus estilos.
+
+## Para seguir aprendiendo
+
+- [Prácticas de autoría de ARIA (APG)](https://www.w3.org/WAI/ARIA/apg/patterns/): el patrón de cada componente, con su comportamiento de teclado esperado.
+- [Accesibilidad en Radix UI](https://www.radix-ui.com/primitives/docs/overview/accessibility): qué garantiza la biblioteca.
+- [Primera regla de ARIA](https://www.w3.org/TR/using-aria/#rule1): "si puedes usar un elemento HTML nativo, úsalo".
