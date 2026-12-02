@@ -1,0 +1,87 @@
+# ============================================================
+# OLAAC — Workflow: Design System — Scan (OLAAC DLS)
+# ============================================================
+# Ejecuta toolchain/dls-scanner/scan.ts: cuenta con react-scanner el uso
+# de cada componente de @olaac/ui en las apps y guarda el resultado en
+# Supabase (dls_scans + dls_component_metrics, migración 025).
+# El dashboard se publica en /olaac-dls (dls.olaac.org).
+#
+# Disparadores:
+#   - Push a main que toque las apps, packages/ui o el propio escáner.
+#   - Manual: workflow_dispatch (con opción de dry-run).
+#
+# Secrets requeridos (los mismos que accessibility-audit.yml):
+#   NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+# ============================================================
+
+name: Design System — Scan
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/src/**'
+      - 'apps/academy/src/**'
+      - 'apps/storybook/stories/**'
+      - 'packages/ui/src/**'
+      - 'toolchain/dls-scanner/**'
+      - '.github/workflows/dls-scan.yml'
+
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry-run: escanea pero NO escribe en Supabase'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Si llegan varios push seguidos, basta con escanear el más reciente.
+concurrency:
+  group: dls-scan
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: react-scanner → Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Historial completo: el escáner calcula el último cambio y los
+          # commits de 90 días de cada componente con git log.
+          fetch-depth: 0
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.1.4
+
+      - name: Instalar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Instalar dependencias del escáner
+        # Solo el paquete del escáner y sus dependencias: no hace falta
+        # instalar Next.js ni Storybook para analizar el código fuente.
+        run: pnpm install --frozen-lockfile --filter @olaac/dls-scanner...
+
+      - name: Escanear el sistema de diseño
+        run: |
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "::notice::Modo dry-run activado — no se escribirá en Supabase."
+            pnpm dls:dry-run
+          else
+            pnpm dls:scan
+          fi
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CI: 'true'
+          DRY_RUN: ${{ inputs.dry_run }}

@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import createIntlMiddleware from 'next-intl/middleware'
 
 import { routing } from '@/i18n/routing'
@@ -17,6 +17,11 @@ const PROTECTED_ROUTES = [
   '/registro/completar',
 ]
 
+// OLAAC DLS: dls.olaac.org sirve el dashboard del sistema de diseño (/olaac-dls).
+// En local se puede probar con http://dls.localhost:3000.
+const DLS_HOSTS = new Set(['dls.olaac.org', 'dls.localhost'])
+const DLS_BASE = '/olaac-dls'
+
 const API_V1_RATE_LIMIT = 120
 const API_V1_WINDOW_MS  = 60 * 1000
 
@@ -27,6 +32,30 @@ function stripLocale(pathname: string): string {
 function getLocalePrefix(pathname: string): string {
   const match = pathname.match(/^\/(en|pt)(\/|$)/)
   return match ? `/${match[1]}` : ''
+}
+
+/**
+ * En el subdominio del DLS, la raíz muestra /olaac-dls y las rutas /olaac-dls/*
+ * se sirven tal cual. Cualquier otra ruta (enlaces del encabezado, login…)
+ * redirige al dominio principal para no duplicar el sitio en el subdominio.
+ */
+function handleDlsHost(request: NextRequest): NextResponse {
+  const { pathname, search, protocol, port } = request.nextUrl
+  const cleanPath = stripLocale(pathname)
+
+  if (cleanPath === '/') {
+    const url = request.nextUrl.clone()
+    url.pathname = `${getLocalePrefix(pathname)}${DLS_BASE}`
+    return handleI18nRouting(new NextRequest(url, request))
+  }
+
+  if (cleanPath === DLS_BASE || cleanPath.startsWith(`${DLS_BASE}/`)) {
+    return handleI18nRouting(request)
+  }
+
+  const host = request.headers.get('host')?.split(':')[0] ?? ''
+  const main = new URL(`${protocol}//${host.replace(/^dls\./, '')}${port ? `:${port}` : ''}`)
+  return NextResponse.redirect(new URL(`${pathname}${search}`, main), 308)
 }
 
 export async function middleware(request: NextRequest) {
@@ -64,6 +93,9 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname.startsWith('/auth/')) return NextResponse.next()
+
+  const host = request.headers.get('host')?.split(':')[0] ?? ''
+  if (DLS_HOSTS.has(host)) return handleDlsHost(request)
 
   const intlResponse = handleI18nRouting(request)
   const isI18nRedirect = intlResponse.status >= 300 && intlResponse.status < 400

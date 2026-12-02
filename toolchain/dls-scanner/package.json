@@ -1,0 +1,21 @@
+{
+  "name": "@olaac/dls-scanner",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Indicadores por componente del sistema de diseño OLAAC (react-scanner → Supabase)",
+  "type": "module",
+  "scripts": {
+    "scan": "tsx scan.ts",
+    "scan:dry-run": "tsx scan.ts --dry-run",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.43.4",
+    "react-scanner": "^1.2.0",
+    "typescript": "^5.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.11.0"
+  }
+}
